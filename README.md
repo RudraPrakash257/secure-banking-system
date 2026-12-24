@@ -264,7 +264,7 @@ npm run test:coverage # With coverage report
 
 To check that these tests can fail, I removed each protection in turn:
 
-- **Without `FOR UPDATE`**, all 100 transfers succeeded: $1,000 left an account holding $500.
+- **Without `FOR UPDATE`**, all 100 transfers were approved: $1,000 in payments from an account holding $500.
 - **Without locking the lower account ID first**, PostgreSQL reported deadlocks and most transfers timed out.
 
 ### Known limits
