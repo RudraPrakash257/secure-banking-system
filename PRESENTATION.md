@@ -60,8 +60,8 @@ Transfer 2: A → C ($600) ┘  Both happen at the same time
 
 ### 5. **Tests** (20 seconds)
 - Open terminal: `npm test`
-- "73 passing tests covering auth, transfers, admin, edge cases"
-- "All tests use mocked database — fast and isolated"
+- "73 API tests with a mocked database: auth, transfers, admin, edge cases"
+- "7 more tests on real PostgreSQL send up to 1,000 operations at once (`npm run test:db`)"
 
 ---
 
@@ -326,7 +326,7 @@ function errorHandler(err, req, res, next) {
 
 ## 🎤 **Closing Statement**
 
-"This project demonstrates my ability to build production-grade full-stack applications with a focus on security, data integrity, and clean architecture. I'm comfortable working across the stack — from database design and backend API development to frontend UI and Docker orchestration. The atomic transaction logic shows I understand concurrency challenges, while the comprehensive tests prove I write maintainable, reliable code."
+"This project demonstrates my ability to build full-stack applications with a focus on security, data integrity, and clean architecture. I'm comfortable working across the stack — from database design and backend API development to frontend UI and Docker orchestration. The atomic transaction logic shows I understand concurrency challenges, while the comprehensive tests prove I write maintainable, reliable code."
 
 ---
 
@@ -344,7 +344,7 @@ function errorHandler(err, req, res, next) {
 - `docker-compose.yml` — Multi-container orchestration
 
 **One-Liners:**
-- "73 passing integration tests"
+- "73 API tests with a mocked database, plus 7 on real PostgreSQL"
 - "PostgreSQL transactions with row-level locking"
 - "bcrypt hashing with 12 rounds"
 - "JWT authentication with 15-minute expiry"

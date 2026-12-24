@@ -1,19 +1,18 @@
 # 🏦 Secure Banking Transaction System
 
-> A production-ready full-stack banking application demonstrating enterprise-grade architecture, atomic transactions, JWT authentication, role-based access control, and modern React frontend.
+> A full-stack banking demo focused on moving money safely: atomic transfers that stay correct when many arrive at once, tested against a real PostgreSQL server.
 
-**Live Demo:** [Screenshots below](#-screenshots)  
 **Tech Stack:** Node.js • Express • PostgreSQL • React • Docker
 
 ---
 
 ## 🎯 Project Highlights
 
-✅ **Atomic Money Transfers** — Database transactions with row locking prevent double-spending  
+✅ **Atomic Money Transfers** — Database transactions with row locking prevent double-spending, [tested with many transfers at once](#many-transfers-at-once)  
 ✅ **Security-First** — bcrypt (12 rounds), JWT auth, SQL injection prevention, rate limiting  
-✅ **Production Architecture** — Layered backend (MVC), Docker orchestration, health checks  
+✅ **Layered Architecture** — Routes, controllers, services and models, Docker orchestration, health checks  
 ✅ **Role-Based Access** — User and admin roles with authorization middleware  
-✅ **Comprehensive Tests** — 73 passing integration tests with 100% critical path coverage  
+✅ **Tests** — 73 API tests with a mocked database, and 7 against real PostgreSQL  
 ✅ **Modern Frontend** — React with Context API, Axios interceptors, responsive design
 
 ---
@@ -53,7 +52,8 @@ banking-system/
 │   ├── routes/                # Express routers
 │   ├── services/              # Business logic (atomic transfers)
 │   ├── utils/                 # Logger, response helpers, AppError
-│   ├── __tests__/             # Jest + Supertest integration tests
+│   ├── __tests__/             # API tests with a mocked database
+│   ├── __dbtests__/           # Concurrency tests on real PostgreSQL
 │   ├── app.js                 # Express app factory
 │   ├── server.js              # HTTP entrypoint + graceful shutdown
 │   └── Dockerfile
@@ -135,7 +135,7 @@ transactions
 |---|---|---|---|
 | POST | `/api/auth/register` | — | Create new user |
 | POST | `/api/auth/login` | — | Login, receive JWT |
-| POST | `/api/auth/logout` | JWT | Invalidate token |
+| POST | `/api/auth/logout` | JWT | Log out (the browser discards the token) |
 
 ### Users
 | Method | Endpoint | Auth | Description |
@@ -183,8 +183,8 @@ transactions
 
 ```bash
 # 1. Clone the repo
-git clone <repo-url>
-cd banking-system
+git clone https://github.com/RudraPrakash257/secure-banking-system.git
+cd secure-banking-system
 
 # 2. Set your secrets
 cp .env.example .env   # set DB_PASSWORD and JWT_SECRET
@@ -203,6 +203,7 @@ docker compose exec db psql -U bankuser bankdb -f /docker-entrypoint-initdb.d/se
 
 ```bash
 # 1. Start PostgreSQL locally (or use Docker for DB only)
+cp .env.example .env   # set DB_PASSWORD and JWT_SECRET
 docker compose up db -d
 
 # 2. Install backend dependencies
@@ -210,7 +211,7 @@ cd backend
 npm install
 
 # 3. Copy and fill env
-cp .env.example .env   # set DB_HOST=localhost
+cp ../.env.example .env   # use the same DB_PASSWORD as the database
 
 # 4. Start backend
 npm run dev
@@ -231,7 +232,7 @@ npm run dev
 |---|---|---|---|
 | `db` | `banking_db` | 5432 | PostgreSQL 16 |
 | `backend` | `banking_backend` | 5000 | Express REST API |
-| `frontend` | `banking_frontend` | 5173 | React + Vite |
+| `frontend` | `banking_frontend` | 3000 | React, served by nginx |
 
 ---
 
@@ -239,7 +240,8 @@ npm run dev
 
 ```bash
 cd backend
-npm test              # Run all 73 tests
+npm test              # 73 API tests, mocked database
+npm run test:db       # 7 tests on a real PostgreSQL 16 (no Docker needed)
 npm run test:coverage # With coverage report
 ```
 
@@ -247,7 +249,29 @@ npm run test:coverage # With coverage report
 - ✅ Auth: register, login, invalid credentials, duplicate email, disabled accounts
 - ✅ Transfers: success, insufficient funds, self-transfer, unauthorized, rollback on error
 - ✅ Admin: role guards, user management, statistics
-- ✅ All tests use mocked database (no real DB needed for CI/CD)
+
+### Many transfers at once
+
+`npm run test:db` starts a temporary PostgreSQL 16 server, applies the migrations, runs the tests and removes it.
+
+| Test | Result |
+|---|---|
+| 100 transfers of $10 at once from an account with $500 | Exactly 50 succeed and 50 are refused; the balance ends at $0 |
+| 200 transfers at once in opposite directions | All succeed, no deadlock |
+| 1,000 mixed deposits, withdrawals and transfers on 10 accounts | Every balance matches its transaction history to the cent |
+| The last step of a transfer fails | Both balances are restored |
+| 60 API requests at once from an account with $200 | Exactly 20 succeed |
+
+To check that these tests can fail, I removed each protection in turn:
+
+- **Without `FOR UPDATE`**, all 100 transfers succeeded: $1,000 left an account holding $500.
+- **Without locking the lower account ID first**, PostgreSQL reported deadlocks and most transfers timed out.
+
+### Known limits
+
+- **Repeated requests.** If a client sends the same transfer twice, it runs twice. An idempotency key would prevent this.
+- **Connection pool.** At most 10 transactions run at once. A request that waits over 5 seconds for a connection fails with a server error.
+- **Tokens** stay valid until they expire (15 minutes), even after logout.
 
 ---
 
@@ -304,27 +328,6 @@ Access tokens are stateless and can't be invalidated. A short TTL limits the dam
 - React Context API
 - Docker orchestration
 - Testing strategy
-
----
-
-## 📸 Screenshots
-
-> _Dark glassmorphism theme with electric blue accents_
-
-### Login Page
-![Login](https://via.placeholder.com/800x500/0d1526/3b82f6?text=Login+Page)
-
-### Dashboard
-![Dashboard](https://via.placeholder.com/800x500/0d1526/3b82f6?text=Dashboard+with+Accounts)
-
-### Transfer Money
-![Transfer](https://via.placeholder.com/800x500/0d1526/3b82f6?text=Atomic+Transfer)
-
-### Transaction History
-![Transactions](https://via.placeholder.com/800x500/0d1526/3b82f6?text=Transaction+History)
-
-### Admin Dashboard
-![Admin](https://via.placeholder.com/800x500/0d1526/3b82f6?text=Admin+Stats)
 
 ---
 
