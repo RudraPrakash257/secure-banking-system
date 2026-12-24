@@ -51,7 +51,5 @@ module.exports = async function startPostgres() {
     DB_NAME:        'bankdb',
     DB_USER:        'bankuser',
     DB_PASSWORD:    'test-only',
-    JWT_SECRET:     'test-only-secret-that-is-32-characters',
-    JWT_EXPIRES_IN: '15m',
   });
 };
