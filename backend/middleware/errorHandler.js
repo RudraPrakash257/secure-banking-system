@@ -16,6 +16,7 @@ const PG_ERROR_MAP = {
   '23503': { status: 400, message: 'Referenced record does not exist.' },         // foreign_key_violation
   '23514': { status: 400, message: 'Value violates a database constraint.' },     // check_violation
   '23502': { status: 400, message: 'A required field is missing.' },              // not_null_violation
+  '22003': { status: 400, message: 'Amount or resulting balance is too large.' },      // numeric_value_out_of_range
 };
 
 // eslint-disable-next-line no-unused-vars
