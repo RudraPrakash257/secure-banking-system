@@ -46,7 +46,7 @@ export default function LoginPage() {
         </div>
 
         <h1 className="auth-title">Welcome back</h1>
-        <p className="auth-subtitle">Sign in to your account to continue</p>
+        <p className="auth-subtitle">Student demo, not a real bank. Use a made-up email and a password you use nowhere else.</p>
 
         {error && (
           <div className="alert alert-error" role="alert">

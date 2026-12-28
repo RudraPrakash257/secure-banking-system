@@ -2,6 +2,8 @@
 
 > A full-stack banking demo focused on moving money safely: atomic transfers that stay correct when many arrive at once, tested against a real PostgreSQL server.
 
+[![Tests](https://github.com/RudraPrakash257/secure-banking-system/actions/workflows/tests.yml/badge.svg)](https://github.com/RudraPrakash257/secure-banking-system/actions/workflows/tests.yml)
+
 **Tech Stack:** Node.js • Express • PostgreSQL • React • Docker
 
 ---
@@ -12,7 +14,7 @@
 ✅ **Security-First** — bcrypt (12 rounds), JWT auth, SQL injection prevention, rate limiting  
 ✅ **Layered Architecture** — Routes, controllers, services and models, Docker orchestration, health checks  
 ✅ **Role-Based Access** — User and admin roles with authorization middleware  
-✅ **Tests** — 73 API tests with a mocked database, and 7 against real PostgreSQL  
+✅ **Tests** — 74 tests with a mocked database, and 9 against real PostgreSQL, run on every push  
 ✅ **Modern Frontend** — React with Context API, Axios interceptors, responsive design
 
 ---
@@ -226,6 +228,22 @@ npm run dev
 
 ---
 
+## 🌐 Put It Online (free)
+
+One Render web service serves both the website and the API. The database is on Neon, because Render's free database expires after 30 days.
+
+1. Create a project on [Neon](https://neon.com) and copy its connection string.
+2. On [Render](https://render.com), choose **New → Blueprint** and pick this repository. It reads `render.yaml`.
+3. Paste the connection string when Render asks for `DATABASE_URL`.
+
+The tables are created on the first start. `seed.sql` is never run online, because its admin password is public.
+
+`TRUST_PROXY` is the number of proxies in front of the app. If it is wrong, visitors share one rate limit or can avoid it, so check it after the first deploy.
+
+A free service sleeps after 15 minutes without visitors, and the next visit takes about a minute.
+
+---
+
 ## 🐳 Docker Services
 
 | Service | Container | Port | Description |
@@ -240,8 +258,8 @@ npm run dev
 
 ```bash
 cd backend
-npm test              # 73 API tests, mocked database
-npm run test:db       # 7 tests on a real PostgreSQL 16 (no Docker needed)
+npm test              # 74 tests, mocked database
+npm run test:db       # 9 tests on a real PostgreSQL 16 (no Docker needed)
 npm run test:coverage # With coverage report
 ```
 
@@ -287,6 +305,7 @@ To check that these tests can fail, I removed each protection in turn:
 | Secrets | `.env` file, gitignored; `.env.example` for docs |
 | Balance integrity | DB-level CHECK (balance ≥ 0), atomic transactions |
 | Self-transfer | DB-level CHECK constraint |
+| Balance privacy | Neither side of a transfer sees the other customer's balance |
 | Unauthorized access | JWT middleware on all protected routes |
 
 ---

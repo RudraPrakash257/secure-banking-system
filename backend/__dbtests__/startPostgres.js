@@ -4,8 +4,7 @@ const fs   = require('fs');
 const net  = require('net');
 const os   = require('os');
 const path = require('path');
-
-const MIGRATIONS = path.join(__dirname, '../../database/migrations');
+const { migrate } = require('../migrate');
 
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -39,12 +38,11 @@ module.exports = async function startPostgres() {
   await server.createDatabase('bankdb');
   const client = server.getPgClient('bankdb');
   await client.connect();
-  for (const file of fs.readdirSync(MIGRATIONS).sort()) {
-    await client.query(fs.readFileSync(path.join(MIGRATIONS, file), 'utf8'));
-  }
+  await migrate(client);
   await client.end();
 
   // Set before config/db.js loads, so the tests can never reach another database.
+  delete process.env.DATABASE_URL;
   Object.assign(process.env, {
     DB_HOST:        'localhost',
     DB_PORT:        String(port),

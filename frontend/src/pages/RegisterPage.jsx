@@ -55,7 +55,7 @@ export default function RegisterPage() {
         </div>
 
         <h1 className="auth-title">Create your account</h1>
-        <p className="auth-subtitle">Start banking securely in minutes</p>
+        <p className="auth-subtitle">Student demo, not a real bank. Use a made-up email and a password you use nowhere else.</p>
 
         {error && <div className="alert alert-error"><span>⚠</span> {error}</div>}
 

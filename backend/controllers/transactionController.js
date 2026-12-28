@@ -12,6 +12,19 @@ const AppError            = require('../utils/AppError');
 const { sendSuccess }     = require('../utils/response');
 
 /**
+ * A transfer row stores the sender's balances, so blank them for the recipient.
+ */
+async function hideOtherBalances(transactions, user) {
+  if (user.role === 'admin' || !transactions.some((t) => t.type === 'transfer')) return transactions;
+  const own = new Set((await accountModel.findByUserId(user.id)).map((a) => a.id));
+  return transactions.map((t) => (
+    t.type === 'transfer' && !own.has(t.from_account_id)
+      ? { ...t, balance_before: null, balance_after: null }
+      : t
+  ));
+}
+
+/**
  * POST /api/transactions/transfer
  * Initiate an atomic transfer between two accounts.
  * Body: { fromAccountId, toAccountId, amount, description? }
@@ -37,7 +50,10 @@ async function transfer(req, res, next) {
       description,
     });
 
-    return sendSuccess(res, result, 'Transfer completed successfully.');
+    // Never show the sender another customer's balance
+    const { toAccount, ...own } = result;
+    const data = toAccount.user_id === req.user.id ? result : own;
+    return sendSuccess(res, data, 'Transfer completed successfully.');
   } catch (err) {
     next(err);
   }
@@ -78,7 +94,7 @@ async function getTransactions(req, res, next) {
 
       const { rows, total } = await transactionModel.findByAccountId(targetAccountId, opts);
       return sendSuccess(res, {
-        transactions: rows,
+        transactions: await hideOtherBalances(rows, req.user),
         total,
         page:  parseInt(page, 10) || 1,
         pages: Math.ceil(total / parsedLimit),
@@ -89,7 +105,7 @@ async function getTransactions(req, res, next) {
     const { rows, total } = await transactionModel.findByUserId(req.user.id, opts);
 
     return sendSuccess(res, {
-      transactions: rows,
+      transactions: await hideOtherBalances(rows, req.user),
       total,
       page:  parseInt(page, 10),
       pages: Math.ceil(total / parsedLimit),
@@ -123,7 +139,8 @@ async function getTransactionById(req, res, next) {
       }
     }
 
-    return sendSuccess(res, { transaction: txn });
+    const [visible] = await hideOtherBalances([txn], req.user);
+    return sendSuccess(res, { transaction: visible });
   } catch (err) {
     next(err);
   }

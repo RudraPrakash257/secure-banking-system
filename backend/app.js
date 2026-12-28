@@ -8,6 +8,8 @@
 
 'use strict';
 
+const fs           = require('fs');
+const path         = require('path');
 const express      = require('express');
 const helmet       = require('helmet');
 const cors         = require('cors');
@@ -25,8 +27,20 @@ const adminRouter        = require('./routes/admin');
 
 const app = express();
 
+// Behind a host's proxy, rate limits need the visitor's IP, not the proxy's.
+// The value is the number of proxies; trusting too many lets visitors fake their IP.
+app.set('trust proxy', Number(process.env.TRUST_PROXY) || false);
+
 // ─── Security headers ─────────────────────────────────────
 app.use(helmet());
+
+// ─── Built website (hosted setup: one server for site and API) ───
+const FRONTEND = path.join(__dirname, '../frontend/dist');
+if (fs.existsSync(FRONTEND)) {
+  app.use(express.static(FRONTEND));
+  // React Router handles page URLs such as /transfer in the browser
+  app.get(/^\/(?!api(\/|$))/, (req, res) => res.sendFile(path.join(FRONTEND, 'index.html')));
+}
 
 // ─── CORS ─────────────────────────────────────────────────
 const corsOptions = {

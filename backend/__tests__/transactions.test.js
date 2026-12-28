@@ -352,7 +352,7 @@ describe('POST /api/transactions/transfer', () => {
     expect(res.body.message).toBe('Transfer completed successfully.');
     expect(res.body.data.transaction).toBeDefined();
     expect(res.body.data.fromAccount.balance).toBe('900.00');
-    expect(res.body.data.toAccount.balance).toBe('600.00');
+    expect(res.body.data.toAccount).toBeUndefined(); // belongs to user 2
   });
 
   it('returns 400 for self-transfer (validator)', async () => {
@@ -496,7 +496,8 @@ describe('GET /api/transactions', () => {
     db.query
       .mockResolvedValueOnce({ rows: [USER] })            // authenticate
       .mockResolvedValueOnce({ rows: [{ total: '1' }] })  // COUNT (all user accounts)
-      .mockResolvedValueOnce({ rows: [TXN] });            // data
+      .mockResolvedValueOnce({ rows: [TXN] })             // data
+      .mockResolvedValueOnce({ rows: [ACCOUNT_A] });      // own accounts
 
     const res = await request(app)
       .get('/api/transactions')
@@ -528,7 +529,8 @@ describe('GET /api/transactions/:id', () => {
     db.query
       .mockResolvedValueOnce({ rows: [USER] })        // authenticate
       .mockResolvedValueOnce({ rows: [TXN] })          // findById
-      .mockResolvedValueOnce({ rows: [ACCOUNT_A] });   // findByUserId (ownership check)
+      .mockResolvedValueOnce({ rows: [ACCOUNT_A] })    // findByUserId (ownership check)
+      .mockResolvedValueOnce({ rows: [ACCOUNT_A] });   // own accounts
 
     const res = await request(app)
       .get('/api/transactions/1')

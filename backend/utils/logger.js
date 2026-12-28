@@ -11,7 +11,7 @@ const isTest = process.env.NODE_ENV === 'test';
 
 function formatMessage(level, msg, ...args) {
   const ts = new Date().toISOString();
-  return `[${ts}] [${level.toUpperCase()}] ${msg}`;
+  return [`[${ts}] [${level.toUpperCase()}] ${msg}`, ...args].join(' ');
 }
 
 const logger = {

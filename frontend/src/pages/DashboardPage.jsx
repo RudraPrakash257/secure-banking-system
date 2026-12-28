@@ -100,14 +100,14 @@ export default function DashboardPage() {
                 <p style={{ fontSize: '1.5rem', fontWeight: 700, letterSpacing: '-0.02em' }}>
                   {formatCurrency(acc.balance)}
                 </p>
-                <div className="flex gap-2 mt-4">
-                  <button className="btn btn-success btn-sm" onClick={e => { e.stopPropagation(); navigate('/transfer') }}>
+                <div className="flex gap-2 mt-4" style={{ flexWrap: 'wrap' }}>
+                  <button className="btn btn-success btn-sm" onClick={e => { e.stopPropagation(); navigate('/transfer', { state: { tab: 'deposit', accountId: acc.id } }) }}>
                     <TrendingUp size={13} /> Deposit
                   </button>
-                  <button className="btn btn-danger btn-sm" onClick={e => { e.stopPropagation(); navigate('/transfer') }}>
+                  <button className="btn btn-danger btn-sm" onClick={e => { e.stopPropagation(); navigate('/transfer', { state: { tab: 'withdraw', accountId: acc.id } }) }}>
                     <TrendingDown size={13} /> Withdraw
                   </button>
-                  <button className="btn btn-secondary btn-sm" onClick={e => { e.stopPropagation(); navigate('/transfer') }}>
+                  <button className="btn btn-secondary btn-sm" onClick={e => { e.stopPropagation(); navigate('/transfer', { state: { tab: 'transfer', accountId: acc.id } }) }}>
                     <ArrowLeftRight size={13} /> Transfer
                   </button>
                 </div>

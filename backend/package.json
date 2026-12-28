@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
+    "migrate": "node migrate.js",
     "test": "jest --runInBand --forceExit",
     "test:db": "jest --config jest.db.config.js --runInBand",
     "test:coverage": "jest --runInBand --forceExit --coverage",

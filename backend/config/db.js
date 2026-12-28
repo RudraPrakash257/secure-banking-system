@@ -13,6 +13,8 @@ const { Pool } = require('pg');
 const logger = require('../utils/logger');
 
 const pool = new Pool({
+  // Hosted databases give one URL; when set, it replaces the DB_* values below
+  connectionString: process.env.DATABASE_URL,
   host:     process.env.DB_HOST,
   port:     parseInt(process.env.DB_PORT, 10),
   database: process.env.DB_NAME,

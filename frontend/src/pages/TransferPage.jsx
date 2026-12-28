@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 import { ArrowLeftRight, TrendingUp, TrendingDown, CheckCircle, AlertCircle } from 'lucide-react'
 import { accountsAPI, transactionsAPI } from '../api/client'
 import { formatCurrency, getErrorMessage } from '../utils/format'
@@ -7,7 +8,8 @@ import toast from 'react-hot-toast'
 const TABS = ['transfer', 'deposit', 'withdraw']
 
 export default function TransferPage() {
-  const [tab,      setTab]      = useState('transfer')
+  const { state } = useLocation() // set by the dashboard's account buttons
+  const [tab,      setTab]      = useState(state?.tab ?? 'transfer')
   const [accounts, setAccounts] = useState([])
   const [loading,  setLoading]  = useState(true)
   const [submitting, setSub]    = useState(false)
@@ -15,7 +17,7 @@ export default function TransferPage() {
   const [error,    setError]    = useState('')
 
   const [form, setForm] = useState({
-    fromAccountId: '', toAccountId: '', amount: '', description: '',
+    fromAccountId: '', toAccountNumber: '', amount: '', description: '',
   })
 
   useEffect(() => {
@@ -23,11 +25,11 @@ export default function TransferPage() {
       .then(r => {
         const accs = r.data.data.accounts
         setAccounts(accs)
-        if (accs.length) setForm(f => ({ ...f, fromAccountId: String(accs[0].id) }))
+        if (accs.length) setForm(f => ({ ...f, fromAccountId: String(state?.accountId ?? accs[0].id) }))
       })
       .catch(() => toast.error('Failed to load accounts.'))
       .finally(() => setLoading(false))
-  }, [])
+  }, [state])
 
   const handle = e => setForm(f => ({ ...f, [e.target.name]: e.target.value }))
 
@@ -35,7 +37,7 @@ export default function TransferPage() {
 
   const reset = () => {
     setResult(null); setError('')
-    setForm(f => ({ ...f, toAccountId: '', amount: '', description: '' }))
+    setForm(f => ({ ...f, toAccountNumber: '', amount: '', description: '' }))
   }
 
   const submit = async (e) => {
@@ -46,7 +48,7 @@ export default function TransferPage() {
       if (tab === 'transfer') {
         res = await transactionsAPI.transfer({
           fromAccountId: parseInt(form.fromAccountId),
-          toAccountId:   parseInt(form.toAccountId),
+          toAccountNumber: form.toAccountNumber.trim().toUpperCase(),
           amount:        parseFloat(form.amount),
           description:   form.description || undefined,
         })
@@ -115,10 +117,12 @@ export default function TransferPage() {
                 <p className="text-xs text-muted mb-1">From Account Balance</p>
                 <p className="font-bold text-danger">{formatCurrency(result.fromAccount?.balance)}</p>
               </div>
-              <div style={{ background: 'var(--bg-elevated)', padding: '12px 16px', borderRadius: 'var(--radius-md)' }}>
-                <p className="text-xs text-muted mb-1">To Account Balance</p>
-                <p className="font-bold text-success">{formatCurrency(result.toAccount?.balance)}</p>
-              </div>
+              {result.toAccount && (
+                <div style={{ background: 'var(--bg-elevated)', padding: '12px 16px', borderRadius: 'var(--radius-md)' }}>
+                  <p className="text-xs text-muted mb-1">To Account Balance</p>
+                  <p className="font-bold text-success">{formatCurrency(result.toAccount.balance)}</p>
+                </div>
+              )}
             </div>
           ) : (
             <div style={{ background: 'var(--bg-elevated)', padding: '12px 16px', borderRadius: 'var(--radius-md)' }}>
@@ -159,10 +163,10 @@ export default function TransferPage() {
             {/* To account (transfer only) */}
             {tab === 'transfer' && (
               <div className="form-group">
-                <label className="form-label" htmlFor="toAccountId">To Account ID</label>
-                <input id="toAccountId" type="number" name="toAccountId" value={form.toAccountId}
-                  onChange={handle} className="form-input" placeholder="Recipient account ID" required />
-                <p className="form-hint">Enter the destination account ID number</p>
+                <label className="form-label" htmlFor="toAccountNumber">To Account Number</label>
+                <input id="toAccountNumber" type="text" name="toAccountNumber" value={form.toAccountNumber}
+                  onChange={handle} className="form-input" placeholder="ACC-0000000001" required />
+                <p className="form-hint">Yours is shown in the list above. Open a second account to try a transfer.</p>
               </div>
             )}
 

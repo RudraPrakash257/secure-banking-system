@@ -142,6 +142,37 @@ test('an amount that would overflow the balance is refused, not a server error',
   expect(await balances([from, to])).toEqual(['100.00', '9999999999999.99']);
 });
 
+test('neither side of a transfer sees the other customer\'s balance', async () => {
+  const { rows: [other] } = await query(
+    `INSERT INTO users (email, password_hash, first_name, last_name)
+     VALUES ('other@test.com', 'x', 'Other', 'Person') RETURNING *`
+  );
+  const [from, own, to] = await createAccounts(100, 0, 700);
+  await query('UPDATE accounts SET user_id = $1 WHERE id = $2', [other.id, to]);
+  const { rows: [{ account_number: toAccountNumber }] } =
+    await query('SELECT account_number FROM accounts WHERE id = $1', [to]);
+  const as = (u, call) => call.set('Authorization', `Bearer ${generateAccessToken(u)}`);
+
+  const sent = await as(user, request(app).post('/api/transactions/transfer'))
+    .send({ fromAccountId: from, toAccountNumber, amount: 10 });
+  expect(sent.status).toBe(200);
+  expect(sent.body.data.fromAccount.balance).toBe('90.00');
+  expect(sent.body.data.toAccount).toBeUndefined();
+
+  const { id } = sent.body.data.transaction;
+  const seen = [
+    (await as(other, request(app).get('/api/transactions'))).body.data.transactions[0],
+    (await as(other, request(app).get(`/api/transactions?accountId=${to}`))).body.data.transactions[0],
+    (await as(other, request(app).get(`/api/transactions/${id}`))).body.data.transaction,
+  ];
+  for (const txn of seen) expect(txn).toMatchObject({ id, balance_before: null, balance_after: null });
+
+  // Between your own accounts, both balances are yours to see
+  const mine = await as(user, request(app).post('/api/transactions/transfer'))
+    .send({ fromAccountId: from, toAccountId: own, amount: 10 });
+  expect(mine.body.data.toAccount.balance).toBe('10.00');
+});
+
 test('the full API refuses to overspend when 60 requests arrive together', async () => {
   const [from, to] = await createAccounts(200, 0);
   const token = generateAccessToken(user);

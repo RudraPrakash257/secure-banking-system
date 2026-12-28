@@ -9,17 +9,14 @@
 const REQUIRED_VARS = [
   'NODE_ENV',
   'PORT',
-  'DB_HOST',
-  'DB_PORT',
-  'DB_NAME',
-  'DB_USER',
-  'DB_PASSWORD',
   'JWT_SECRET',
   'JWT_EXPIRES_IN',
 ];
+const DB_VARS = ['DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'];
 
 function validateEnv() {
-  const missing = REQUIRED_VARS.filter((v) => !process.env[v]);
+  const required = process.env.DATABASE_URL ? REQUIRED_VARS : [...REQUIRED_VARS, ...DB_VARS];
+  const missing = required.filter((v) => !process.env[v]);
 
   if (missing.length > 0) {
     throw new Error(

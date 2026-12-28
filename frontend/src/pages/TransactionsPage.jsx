@@ -169,7 +169,7 @@ export default function TransactionsPage() {
                     </span>
                   </td>
                   <td style={{ textAlign: 'right' }} className="text-secondary">
-                    {formatCurrency(txn.balance_after)}
+                    {txn.balance_after === null ? '—' : formatCurrency(txn.balance_after)}
                   </td>
                 </tr>
               ))}
