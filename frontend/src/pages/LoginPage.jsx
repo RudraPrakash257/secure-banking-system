@@ -37,20 +37,14 @@ export default function LoginPage() {
   return (
     <div className="auth-layout">
       <div className="auth-card">
-        {/* Logo */}
-        <div className="auth-logo">
-          <div className="auth-logo-icon">
-            <Landmark size={20} color="#fff" />
-          </div>
-          <span className="auth-logo-text">SecureBank</span>
-        </div>
+        <Link to="/" className="brand"><span className="brand-mark"><Landmark size={18} /></span> SecureBank</Link>
 
         <h1 className="auth-title">Welcome back</h1>
         <p className="auth-subtitle">Student demo, not a real bank. Use a made-up email and a password you use nowhere else.</p>
 
         {error && (
           <div className="alert alert-error" role="alert">
-            <span>⚠</span> {error}
+            {error}
           </div>
         )}
 
@@ -107,7 +101,7 @@ export default function LoginPage() {
             disabled={loading}
             style={{ marginTop: 8 }}
           >
-            {loading ? <span className="spinner" /> : 'Sign In'}
+            {loading ? <span className="spinner" /> : 'Sign in'}
           </button>
         </form>
 
@@ -118,13 +112,13 @@ export default function LoginPage() {
           Create an account
         </Link>
 
-        {/* Demo credentials hint */}
-        <div style={{ marginTop: 20, padding: '12px 14px', background: 'var(--bg-elevated)', borderRadius: 'var(--radius-md)', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+        {/* These users exist only after the local seed.sql, never on the live site */}
+        {import.meta.env.DEV && <div style={{ marginTop: 20, padding: '12px 14px', background: 'var(--bg-elevated)', borderRadius: 'var(--radius-md)', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
           <strong style={{ color: 'var(--text-secondary)' }}>Demo credentials</strong><br />
           User: <span className="mono">john.doe@example.com</span><br />
           Admin: <span className="mono">admin@bankapp.com</span><br />
           Password: <span className="mono">Password123!</span>
-        </div>
+        </div>}
       </div>
     </div>
   )

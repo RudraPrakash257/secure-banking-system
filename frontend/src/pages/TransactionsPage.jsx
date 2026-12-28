@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Search, Filter, TrendingUp, TrendingDown, ArrowLeftRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { transactionsAPI, accountsAPI } from '../api/client'
-import { formatCurrency, formatDate } from '../utils/format'
+import { formatCurrency, formatDate, txnAmountDisplay } from '../utils/format'
 import toast from 'react-hot-toast'
 
 export default function TransactionsPage() {
@@ -61,20 +61,11 @@ export default function TransactionsPage() {
     return <ArrowLeftRight size={14} />
   }
 
-  const txnBadgeClass = type =>
-    type === 'deposit' ? 'badge-green' : type === 'withdrawal' ? 'badge-red' : 'badge-blue'
-
-  const amtClass = type =>
-    type === 'deposit' ? 'positive' : type === 'withdrawal' ? 'negative' : 'neutral'
-
-  const amtPrefix = type =>
-    type === 'deposit' ? '+' : type === 'withdrawal' ? '−' : '↔'
-
   return (
-    <div className="animate-fadeUp">
+    <div>
       <div className="page-header">
-        <h1 className="page-title">Transaction History</h1>
-        <p className="page-subtitle">{total} total transactions</p>
+        <h1 className="page-title">Transactions</h1>
+        <p className="page-subtitle">{total} in total</p>
       </div>
 
       {/* Filters */}
@@ -84,15 +75,15 @@ export default function TransactionsPage() {
           <div className="input-wrapper" style={{ flex: 1, minWidth: 200 }}>
             <Search size={15} className="input-icon" />
             <input name="search" value={filters.search} onChange={handleFilter}
-              className="filter-input" placeholder="Search description..."
+              className="filter-input" aria-label="Search description" placeholder="Search description"
               style={{ paddingLeft: 36, width: '100%' }} />
           </div>
 
           {/* Account filter */}
           {accounts.length > 1 && (
-            <select name="accountId" value={filters.accountId} onChange={handleFilter}
+            <select aria-label="Account" name="accountId" value={filters.accountId} onChange={handleFilter}
               className="filter-input" style={{ appearance: 'none', minWidth: 180 }}>
-              <option value="">All Accounts</option>
+              <option value="">All accounts</option>
               {accounts.map(a => (
                 <option key={a.id} value={a.id}>{a.account_number}</option>
               ))}
@@ -100,18 +91,18 @@ export default function TransactionsPage() {
           )}
 
           {/* Type filter */}
-          <select name="type" value={filters.type} onChange={handleFilter}
+          <select aria-label="Type" name="type" value={filters.type} onChange={handleFilter}
             className="filter-input" style={{ appearance: 'none', minWidth: 140 }}>
-            <option value="">All Types</option>
+            <option value="">All types</option>
             <option value="deposit">Deposit</option>
             <option value="withdrawal">Withdrawal</option>
             <option value="transfer">Transfer</option>
           </select>
 
           {/* Date range */}
-          <input type="date" name="startDate" value={filters.startDate} onChange={handleFilter}
+          <input aria-label="From date" type="date" name="startDate" value={filters.startDate} onChange={handleFilter}
             className="filter-input" style={{ colorScheme: 'dark' }} />
-          <input type="date" name="endDate" value={filters.endDate} onChange={handleFilter}
+          <input aria-label="To date" type="date" name="endDate" value={filters.endDate} onChange={handleFilter}
             className="filter-input" style={{ colorScheme: 'dark' }} />
 
           {/* Clear */}
@@ -132,43 +123,43 @@ export default function TransactionsPage() {
         </div>
       ) : (
         <div className="table-wrapper">
-          <table>
+          <table className="txn-table">
             <thead>
               <tr>
                 <th>Type</th>
                 <th>Description</th>
-                <th>From</th>
-                <th>To</th>
-                <th>Date</th>
+                <th>Accounts</th>
                 <th style={{ textAlign: 'right' }}>Amount</th>
-                <th style={{ textAlign: 'right' }}>Balance After</th>
+                <th style={{ textAlign: 'right' }}>Balance after</th>
               </tr>
             </thead>
             <tbody>
               {txns.map(txn => (
                 <tr key={txn.id}>
-                  <td>
+                  <td className="cell-type">
                     <div className="flex items-center gap-2">
                       <div className={`txn-type-icon ${txn.type}`}>
                         <TypeIcon type={txn.type} />
                       </div>
-                      <span className={`badge ${txnBadgeClass(txn.type)}`} style={{ textTransform: 'capitalize' }}>
+                      <span className="text-primary font-medium" style={{ textTransform: 'capitalize' }}>
                         {txn.type}
                       </span>
                     </div>
                   </td>
                   <td className="text-secondary" style={{ maxWidth: 200 }}>
                     <span className="truncate" style={{ display: 'block' }}>{txn.description || '—'}</span>
+                    <span className="text-muted text-xs">{formatDate(txn.created_at)}</span>
                   </td>
-                  <td className="mono text-xs text-muted">{txn.from_account_number || '—'}</td>
-                  <td className="mono text-xs text-muted">{txn.to_account_number   || '—'}</td>
-                  <td className="text-muted text-xs">{formatDate(txn.created_at)}</td>
-                  <td style={{ textAlign: 'right' }}>
-                    <span className={`txn-amount ${amtClass(txn.type)}`}>
-                      {amtPrefix(txn.type)}{formatCurrency(txn.amount)}
+                  <td className="text-xs text-muted">
+                    {txn.from_account_number && <div>From <span className="mono">{txn.from_account_number}</span></div>}
+                    {txn.to_account_number   && <div>To <span className="mono">{txn.to_account_number}</span></div>}
+                  </td>
+                  <td className="cell-amount" style={{ textAlign: 'right' }}>
+                    <span className={`txn-amount ${txnAmountDisplay(txn, accounts).cls}`}>
+                      {txnAmountDisplay(txn, accounts).sign}{formatCurrency(txn.amount)}
                     </span>
                   </td>
-                  <td style={{ textAlign: 'right' }} className="text-secondary">
+                  <td style={{ textAlign: 'right' }} className="text-secondary" data-label="Balance after">
                     {txn.balance_after === null ? '—' : formatCurrency(txn.balance_after)}
                   </td>
                 </tr>

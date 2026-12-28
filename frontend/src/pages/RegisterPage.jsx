@@ -49,15 +49,12 @@ export default function RegisterPage() {
   return (
     <div className="auth-layout">
       <div className="auth-card">
-        <div className="auth-logo">
-          <div className="auth-logo-icon"><Landmark size={20} color="#fff" /></div>
-          <span className="auth-logo-text">SecureBank</span>
-        </div>
+        <Link to="/" className="brand"><span className="brand-mark"><Landmark size={18} /></span> SecureBank</Link>
 
         <h1 className="auth-title">Create your account</h1>
         <p className="auth-subtitle">Student demo, not a real bank. Use a made-up email and a password you use nowhere else.</p>
 
-        {error && <div className="alert alert-error"><span>⚠</span> {error}</div>}
+        {error && <div className="alert alert-error">{error}</div>}
 
         <form onSubmit={submit} noValidate>
           <div className="form-row">
@@ -69,7 +66,7 @@ export default function RegisterPage() {
                   onChange={handle} className={`form-input${errors.firstName ? ' error' : ''}`}
                   placeholder="John" autoComplete="given-name" />
               </div>
-              {errors.firstName && <p className="form-error">⚠ {errors.firstName}</p>}
+              {errors.firstName && <p className="form-error">{errors.firstName}</p>}
             </div>
             <div className="form-group">
               <label className="form-label" htmlFor="reg-lastName">Last name</label>
@@ -79,7 +76,7 @@ export default function RegisterPage() {
                   onChange={handle} className={`form-input${errors.lastName ? ' error' : ''}`}
                   placeholder="Doe" autoComplete="family-name" />
               </div>
-              {errors.lastName && <p className="form-error">⚠ {errors.lastName}</p>}
+              {errors.lastName && <p className="form-error">{errors.lastName}</p>}
             </div>
           </div>
 
@@ -91,7 +88,7 @@ export default function RegisterPage() {
                 onChange={handle} className={`form-input${errors.email ? ' error' : ''}`}
                 placeholder="you@example.com" autoComplete="email" />
             </div>
-            {errors.email && <p className="form-error">⚠ {errors.email}</p>}
+            {errors.email && <p className="form-error">{errors.email}</p>}
           </div>
 
           <div className="form-group">
@@ -101,7 +98,7 @@ export default function RegisterPage() {
               <input id="reg-password" type={showPw ? 'text' : 'password'} name="password"
                 value={form.password} onChange={handle}
                 className={`form-input${errors.password ? ' error' : ''}`}
-                placeholder="Min 8 chars, 1 uppercase, 1 number"
+                placeholder="Choose a password"
                 style={{ paddingRight: 44 }} autoComplete="new-password" />
               <button type="button" onClick={() => setShowPw(s => !s)}
                 style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}
@@ -110,13 +107,13 @@ export default function RegisterPage() {
               </button>
             </div>
             {errors.password
-              ? <p className="form-error">⚠ {errors.password}</p>
+              ? <p className="form-error">{errors.password}</p>
               : <p className="form-hint">Min 8 characters, 1 uppercase letter, 1 number</p>}
           </div>
 
           <button id="register-submit" type="submit"
             className="btn btn-primary btn-full btn-lg" disabled={loading} style={{ marginTop: 8 }}>
-            {loading ? <span className="spinner" /> : 'Create Account'}
+            {loading ? <span className="spinner" /> : 'Create account'}
           </button>
         </form>
 

@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import {
   Users, CreditCard, ArrowLeftRight, TrendingUp,
   TrendingDown, ToggleLeft, ToggleRight, ChevronLeft,
-  ChevronRight, BarChart3, ShieldCheck, Search,
+  ChevronRight, BarChart3, Search,
 } from 'lucide-react'
 import { adminAPI } from '../api/client'
 import { formatCurrency, formatDate, getErrorMessage } from '../utils/format'
@@ -95,20 +95,16 @@ export default function AdminPage() {
   )
 
   return (
-    <div className="animate-fadeUp">
+    <div>
       <div className="page-header flex justify-between items-center">
         <div>
-          <h1 className="page-title">Admin Dashboard</h1>
-          <p className="page-subtitle">System overview and user management</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <ShieldCheck size={18} color="var(--warning)" />
-          <span className="badge badge-amber">Admin Access</span>
+          <h1 className="page-title">Admin</h1>
+          <p className="page-subtitle">All users and transactions</p>
         </div>
       </div>
 
       {/* Tab switcher */}
-      <div className="flex gap-2 mb-6" style={{ borderBottom: '1px solid var(--border)', paddingBottom: 0 }}>
+      <div className="flex gap-2 mb-6" style={{ borderBottom: '1px solid var(--border)', overflowX: 'auto', overflowY: 'hidden' }}>
         {TABS.map(t => (
           <button key={t} onClick={() => switchTab(t)}
             style={{
@@ -130,16 +126,16 @@ export default function AdminPage() {
 
       {/* ── OVERVIEW ───────────────────────────────────── */}
       {tab === 'overview' && stats && (
-        <div className="animate-fadeUp">
+        <div>
           <div className="stat-grid mb-6">
-            {S('Total Users',       stats.users?.total,              <Users      size={20} />, 'blue')}
-            {S('Active Accounts',   stats.accounts?.active,          <CreditCard size={20} />, 'green')}
-            {S('Total Transactions', stats.transactions?.total_transactions, <ArrowLeftRight size={20} />, 'amber')}
-            {S('Transfer Volume',   formatCurrency(stats.transactions?.volume_transfers || 0), <BarChart3 size={20} />, 'red')}
+            {S('Total users',       stats.users?.total,              <Users      size={20} />, 'blue')}
+            {S('Active accounts',   stats.accounts?.active,          <CreditCard size={20} />, 'green')}
+            {S('Total transactions', stats.transactions?.total_transactions, <ArrowLeftRight size={20} />, 'amber')}
+            {S('Transfer volume',   formatCurrency(stats.transactions?.volume_transfers || 0), <BarChart3 size={20} />, 'red')}
           </div>
 
-          <h2 className="font-semibold text-secondary mb-4" style={{ fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-            Transaction Breakdown
+          <h2 className="section-title mb-4">
+            By type
           </h2>
           <div className="stat-grid mb-6">
             {S('Deposits',    stats.transactions?.total_deposits,    <TrendingUp   size={20} />, 'green')}
@@ -149,11 +145,11 @@ export default function AdminPage() {
 
           <div className="grid-2 gap-6">
             <div className="card">
-              <p className="stat-label mb-2">Deposit Volume</p>
+              <p className="stat-label mb-2">Deposit volume</p>
               <p className="stat-value text-success">{formatCurrency(stats.transactions?.volume_deposits || 0)}</p>
             </div>
             <div className="card">
-              <p className="stat-label mb-2">Withdrawal Volume</p>
+              <p className="stat-label mb-2">Withdrawal volume</p>
               <p className="stat-value text-danger">{formatCurrency(stats.transactions?.volume_withdrawals || 0)}</p>
             </div>
           </div>
@@ -162,13 +158,13 @@ export default function AdminPage() {
 
       {/* ── USERS ──────────────────────────────────────── */}
       {tab === 'users' && (
-        <div className="animate-fadeUp">
+        <div>
           <div className="flex justify-between items-center mb-4">
             <p className="text-secondary text-sm">{total} total users</p>
             <div className="input-wrapper" style={{ width: 260 }}>
               <Search size={14} className="input-icon" />
               <input value={search} onChange={e => setSearch(e.target.value)}
-                className="filter-input" placeholder="Search users..."
+                className="filter-input" aria-label="Search users" placeholder="Search users"
                 style={{ paddingLeft: 34, width: '100%' }} />
             </div>
           </div>
@@ -195,9 +191,9 @@ export default function AdminPage() {
                         <div className="flex items-center gap-3">
                           <div style={{
                             width: 32, height: 32, borderRadius: '50%',
-                            background: 'linear-gradient(135deg, var(--accent), #8b5cf6)',
+                            background: 'var(--bg-elevated)',
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            fontSize: '0.72rem', fontWeight: 700, color: '#fff', flexShrink: 0,
+                            fontSize: '0.72rem', fontWeight: 700, color: 'var(--accent)', flexShrink: 0,
                           }}>
                             {u.first_name?.[0]}{u.last_name?.[0]}
                           </div>
@@ -257,7 +253,7 @@ export default function AdminPage() {
 
       {/* ── TRANSACTIONS ───────────────────────────────── */}
       {tab === 'transactions' && (
-        <div className="animate-fadeUp">
+        <div>
           <div className="flex justify-between items-center mb-4">
             <p className="text-secondary text-sm">{total} total transactions</p>
             <select value={txnType} onChange={e => { setTxnType(e.target.value); setPage(1) }}

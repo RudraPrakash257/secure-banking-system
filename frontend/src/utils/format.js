@@ -48,12 +48,11 @@ export function getErrorMessage(err) {
       || 'An unexpected error occurred.'
 }
 
-/** Determine transaction amount sign and class for a given account */
-export function txnAmountDisplay(txn, accountId) {
-  const amt = parseFloat(txn.amount)
-  if (txn.type === 'deposit')    return { sign: '+', cls: 'positive', value: amt }
-  if (txn.type === 'withdrawal') return { sign: '-', cls: 'negative', value: amt }
-  // transfer
-  if (txn.from_account_id === accountId) return { sign: '-', cls: 'negative', value: amt }
-  return { sign: '+', cls: 'positive', value: amt }
+/** Sign and colour of a transaction, seen from the user's own accounts */
+export function txnAmountDisplay(txn, accounts) {
+  const own    = id => accounts.some(a => a.id === id)
+  const inward = own(txn.to_account_id)
+  const outward = own(txn.from_account_id)
+  if (inward && outward) return { sign: '', cls: 'neutral' } // between own accounts
+  return inward ? { sign: '+', cls: 'positive' } : { sign: '−', cls: 'negative' }
 }

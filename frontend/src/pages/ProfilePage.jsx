@@ -30,21 +30,20 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="animate-fadeUp" style={{ maxWidth: 680 }}>
+    <div style={{ maxWidth: 680 }}>
       <div className="page-header">
         <h1 className="page-title">Profile</h1>
         <p className="page-subtitle">Manage your personal information</p>
       </div>
 
       {/* Avatar hero */}
-      <div className="card mb-6" style={{ background: 'linear-gradient(135deg, var(--bg-elevated), var(--bg-surface))', border: '1px solid var(--border)' }}>
+      <div className="card mb-6" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)' }}>
         <div className="flex items-center gap-6">
           <div style={{
             width: 80, height: 80, borderRadius: '50%',
-            background: 'linear-gradient(135deg, var(--accent), #8b5cf6)',
+            background: 'var(--accent)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: '2rem', fontWeight: 700, color: '#fff',
-            boxShadow: '0 4px 20px var(--accent-glow)',
+            fontSize: '2rem', fontWeight: 700, color: 'var(--on-accent)', flexShrink: 0,
           }}>
             {getInitials(user)}
           </div>
@@ -77,7 +76,7 @@ export default function ProfilePage() {
         <div className="stat-card">
           <div className="stat-icon green"><Calendar size={18} /></div>
           <div>
-            <p className="stat-label">Member Since</p>
+            <p className="stat-label">Member since</p>
             <p className="font-semibold text-sm" style={{ marginTop: 4 }}>{formatDate(user?.created_at, { hour: undefined, minute: undefined })}</p>
           </div>
         </div>
@@ -88,7 +87,7 @@ export default function ProfilePage() {
         <div className="flex justify-between items-center mb-6">
           <div className="flex items-center gap-2">
             <User size={18} color="var(--accent-light)" />
-            <span className="font-semibold">Personal Information</span>
+            <span className="font-semibold">Personal information</span>
           </div>
           {!editing && (
             <button className="btn btn-secondary btn-sm" onClick={() => setEditing(true)}>Edit</button>
@@ -111,7 +110,7 @@ export default function ProfilePage() {
             </div>
             <div className="flex gap-3">
               <button id="profile-save" type="submit" className="btn btn-primary" disabled={loading}>
-                {loading ? <span className="spinner" /> : <><Save size={15} /> Save Changes</>}
+                {loading ? <span className="spinner" /> : <><Save size={15} /> Save changes</>}
               </button>
               <button type="button" className="btn btn-secondary" onClick={() => {
                 setEditing(false)
@@ -139,15 +138,10 @@ export default function ProfilePage() {
           <KeyRound size={18} color="var(--warning)" />
           <span className="font-semibold">Security</span>
         </div>
-        <p className="text-secondary text-sm mb-4">
-          Your account uses industry-standard bcrypt password hashing with 12 rounds
-          and JWT tokens with 15-minute expiry for maximum security.
+        <p className="text-secondary text-sm">
+          Your password is stored as a bcrypt hash, never as plain text. You are signed
+          out after 15 minutes, and repeated sign-in attempts are blocked for a while.
         </p>
-        <div className="flex gap-2">
-          <span className="badge badge-green">✓ bcrypt (12 rounds)</span>
-          <span className="badge badge-blue">✓ JWT Auth</span>
-          <span className="badge badge-amber">✓ Rate Limited</span>
-        </div>
       </div>
     </div>
   )

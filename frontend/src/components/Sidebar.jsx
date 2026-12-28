@@ -1,19 +1,19 @@
-import { NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard, ArrowLeftRight, History,
-  User, ShieldCheck, LogOut, Landmark,
+  User, ShieldCheck, LogOut, Landmark, X,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { getInitials } from '../utils/format'
 import toast from 'react-hot-toast'
 
-export default function Sidebar() {
+export default function Sidebar({ open, onClose }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
 
   const handleLogout = async () => {
     await logout()
-    toast.success('Logged out successfully.')
+    toast.success('Signed out.')
     navigate('/login')
   }
 
@@ -21,17 +21,15 @@ export default function Sidebar() {
     `nav-link${isActive ? ' active' : ''}`
 
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar${open ? ' open' : ''}`}>
       {/* Logo */}
       <div className="sidebar-logo">
-        <div className="sidebar-logo-icon">
-          <Landmark size={18} color="#fff" />
-        </div>
-        <span className="sidebar-logo-text">SecureBank</span>
+        <Link to="/" className="brand"><span className="brand-mark"><Landmark size={18} /></span> SecureBank</Link>
+        <button className="btn-icon sidebar-close" aria-label="Close menu" onClick={onClose}><X size={20} /></button>
       </div>
 
       {/* Navigation */}
-      <nav className="sidebar-nav">
+      <nav className="sidebar-nav" onClick={e => { if (e.target.closest('a')) onClose() }}>
         <p className="nav-section-label">Main</p>
         <NavLink to="/dashboard"     className={linkClass}>
           <LayoutDashboard size={17} /> Dashboard
@@ -52,7 +50,7 @@ export default function Sidebar() {
           <>
             <p className="nav-section-label">Administration</p>
             <NavLink to="/admin"     className={linkClass}>
-              <ShieldCheck size={17} /> Admin Dashboard
+              <ShieldCheck size={17} /> Admin
             </NavLink>
           </>
         )}
@@ -69,8 +67,8 @@ export default function Sidebar() {
             <div className="sidebar-user-role">{user?.role}</div>
           </div>
         </div>
-        <button className="nav-link" onClick={handleLogout} style={{ color: 'var(--danger)', marginTop: 4 }}>
-          <LogOut size={17} /> Logout
+        <button className="nav-link" onClick={handleLogout}>
+          <LogOut size={17} /> Sign out
         </button>
       </div>
     </aside>

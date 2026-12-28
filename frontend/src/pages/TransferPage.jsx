@@ -82,10 +82,10 @@ export default function TransferPage() {
   if (loading) return <div className="page-loader"><div className="spinner dark" /></div>
 
   return (
-    <div className="animate-fadeUp" style={{ maxWidth: 640 }}>
+    <div style={{ maxWidth: 640 }}>
       <div className="page-header">
-        <h1 className="page-title">Money Operations</h1>
-        <p className="page-subtitle">Transfer, deposit, or withdraw funds</p>
+        <h1 className="page-title">Move money</h1>
+        <p className="page-subtitle">Transfer, deposit or withdraw</p>
       </div>
 
       {/* Tab switcher */}
@@ -104,33 +104,33 @@ export default function TransferPage() {
 
       {/* Success result */}
       {result && (
-        <div className="card mb-6 animate-fadeUp" style={{ border: '1px solid rgba(16,185,129,0.3)', background: 'rgba(16,185,129,0.06)' }}>
+        <div className="card mb-6" style={{ border: '1px solid var(--success)', background: 'var(--success-bg)' }}>
           <div className="flex items-center gap-3 mb-4">
             <CheckCircle size={22} color="var(--success)" />
             <span className="font-semibold text-success" style={{ fontSize: '1rem' }}>
-              {result.type === 'transfer' ? 'Transfer Successful' : result.type === 'deposit' ? 'Deposit Successful' : 'Withdrawal Successful'}
+              {result.type === 'transfer' ? 'Transfer sent' : result.type === 'deposit' ? 'Deposit complete' : 'Withdrawal complete'}
             </span>
           </div>
           {result.type === 'transfer' ? (
             <div className="grid-2" style={{ gap: 12 }}>
               <div style={{ background: 'var(--bg-elevated)', padding: '12px 16px', borderRadius: 'var(--radius-md)' }}>
-                <p className="text-xs text-muted mb-1">From Account Balance</p>
-                <p className="font-bold text-danger">{formatCurrency(result.fromAccount?.balance)}</p>
+                <p className="text-xs text-muted mb-1">From account balance</p>
+                <p className="font-bold">{formatCurrency(result.fromAccount?.balance)}</p>
               </div>
               {result.toAccount && (
                 <div style={{ background: 'var(--bg-elevated)', padding: '12px 16px', borderRadius: 'var(--radius-md)' }}>
-                  <p className="text-xs text-muted mb-1">To Account Balance</p>
+                  <p className="text-xs text-muted mb-1">To account balance</p>
                   <p className="font-bold text-success">{formatCurrency(result.toAccount.balance)}</p>
                 </div>
               )}
             </div>
           ) : (
             <div style={{ background: 'var(--bg-elevated)', padding: '12px 16px', borderRadius: 'var(--radius-md)' }}>
-              <p className="text-xs text-muted mb-1">New Balance</p>
+              <p className="text-xs text-muted mb-1">New balance</p>
               <p className="font-bold text-success">{formatCurrency(result.account?.balance)}</p>
             </div>
           )}
-          <button className="btn btn-secondary btn-sm mt-4" onClick={reset}>New Operation</button>
+          <button className="btn btn-secondary btn-sm mt-4" onClick={reset}>Make another</button>
         </div>
       )}
 
@@ -145,10 +145,10 @@ export default function TransferPage() {
           <form onSubmit={submit} noValidate>
             {/* From account */}
             <div className="form-group">
-              <label className="form-label">
-                {tab === 'transfer' ? 'From Account' : 'Account'}
+              <label className="form-label" htmlFor="fromAccountId">
+                {tab === 'transfer' ? 'From account' : 'Account'}
               </label>
-              <select name="fromAccountId" value={form.fromAccountId} onChange={handle} className="form-select" required>
+              <select id="fromAccountId" name="fromAccountId" value={form.fromAccountId} onChange={handle} className="form-select" required>
                 {accounts.map(a => (
                   <option key={a.id} value={a.id}>
                     {a.account_number} ({a.account_type}) — {formatCurrency(a.balance)}
@@ -163,7 +163,7 @@ export default function TransferPage() {
             {/* To account (transfer only) */}
             {tab === 'transfer' && (
               <div className="form-group">
-                <label className="form-label" htmlFor="toAccountNumber">To Account Number</label>
+                <label className="form-label" htmlFor="toAccountNumber">To account number</label>
                 <input id="toAccountNumber" type="text" name="toAccountNumber" value={form.toAccountNumber}
                   onChange={handle} className="form-input" placeholder="ACC-0000000001" required />
                 <p className="form-hint">Yours is shown in the list above. Open a second account to try a transfer.</p>
@@ -185,17 +185,17 @@ export default function TransferPage() {
             <div className="form-group">
               <label className="form-label" htmlFor="description">Description (optional)</label>
               <input id="description" type="text" name="description" value={form.description}
-                onChange={handle} className="form-input" placeholder="e.g. Rent, Grocery, Savings..." maxLength={500} />
+                onChange={handle} className="form-input" placeholder="Rent, groceries, savings" maxLength={500} />
             </div>
 
             <button type="submit" id="operation-submit"
-              className={`btn btn-full btn-lg ${tab === 'withdraw' ? 'btn-danger' : 'btn-primary'}`}
+              className={`btn btn-full btn-lg btn-primary`}
               disabled={submitting || accounts.length === 0}>
               {submitting ? <span className="spinner" /> : (
                 <>
-                  {tab === 'transfer' && <><ArrowLeftRight size={16} /> Send Transfer</>}
-                  {tab === 'deposit'  && <><TrendingUp size={16} /> Deposit Funds</>}
-                  {tab === 'withdraw' && <><TrendingDown size={16} /> Withdraw Funds</>}
+                  {tab === 'transfer' && <><ArrowLeftRight size={16} /> Send transfer</>}
+                  {tab === 'deposit'  && <><TrendingUp size={16} /> Deposit</>}
+                  {tab === 'withdraw' && <><TrendingDown size={16} /> Withdraw</>}
                 </>
               )}
             </button>
@@ -204,8 +204,8 @@ export default function TransferPage() {
       )}
 
       {/* Security note */}
-      <p className="text-xs text-muted mt-4" style={{ textAlign: 'center' }}>
-        🔒 All transactions are encrypted and processed atomically — they either fully complete or fully revert.
+      <p className="text-sm text-muted mt-4" style={{ textAlign: 'center' }}>
+        Every payment either completes fully or changes nothing.
       </p>
     </div>
   )
