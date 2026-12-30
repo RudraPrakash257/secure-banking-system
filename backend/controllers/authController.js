@@ -71,10 +71,8 @@ async function login(req, res, next) {
 
     const user = await userModel.findByEmail(email);
 
-    // Use constant-time compare even if user not found (timing attack prevention)
-    const passwordOk = user
-      ? await authService.comparePassword(password, user.password_hash)
-      : await authService.comparePassword(password, '$2b$12$placeholder.padding.to.prevent.timing.attacks');
+    // Compare even if the user is not found, so both cases take the same time
+    const passwordOk = await authService.comparePassword(password, user?.password_hash);
 
     if (!user || !passwordOk) {
       return next(new AppError('Invalid email or password.', 401, 'INVALID_CREDENTIALS'));

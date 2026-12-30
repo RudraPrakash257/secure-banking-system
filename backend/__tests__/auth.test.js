@@ -181,6 +181,8 @@ describe('POST /api/auth/login', () => {
 
     expect(res.statusCode).toBe(401);
     expect(res.body.code).toBe('INVALID_CREDENTIALS');
+    // bcrypt skips the slow work unless the hash is well-formed
+    expect(bcrypt.compare.mock.lastCall[1]).toMatch(/^\$2b\$\d\d\$[./A-Za-z0-9]{53}$/);
   });
 
   it('returns 403 when account is disabled', async () => {

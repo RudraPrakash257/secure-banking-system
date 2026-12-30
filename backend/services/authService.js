@@ -11,6 +11,10 @@ const jwt    = require('jsonwebtoken');
 
 const ROUNDS = parseInt(process.env.BCRYPT_ROUNDS, 10) || 12;
 
+// Compared when the email is unknown. Must be well-formed (60 characters): bcrypt rejects
+// a malformed hash instantly, and that speed would reveal which emails have accounts.
+const NO_USER_HASH = `$2b$${String(ROUNDS).padStart(2, '0')}$${'x'.repeat(53)}`;
+
 // ─── Password ─────────────────────────────────────────────
 
 /**
@@ -25,10 +29,10 @@ async function hashPassword(password) {
 /**
  * Compare a plain-text password against a stored hash.
  * @param {string} password
- * @param {string} hash
+ * @param {string} [hash] - leave out when the user does not exist
  * @returns {Promise<boolean>}
  */
-async function comparePassword(password, hash) {
+async function comparePassword(password, hash = NO_USER_HASH) {
   return bcrypt.compare(password, hash);
 }
 
