@@ -5,6 +5,7 @@ services:
     name: secure-banking-system
     runtime: node
     plan: free
+    region: singapore # same as the Neon database; cannot be changed after creation
     buildCommand: npm ci --include=dev --prefix frontend && npm run build --prefix frontend && npm ci --omit=dev --prefix backend
     startCommand: npm run migrate --prefix backend && npm start --prefix backend
     healthCheckPath: /api/health
