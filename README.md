@@ -4,6 +4,8 @@
 
 [![Tests](https://github.com/RudraPrakash257/secure-banking-system/actions/workflows/tests.yml/badge.svg)](https://github.com/RudraPrakash257/secure-banking-system/actions/workflows/tests.yml)
 
+**[Live demo](https://secure-banking-system-qus7.onrender.com)** (pretend money; the first visit can be slow while the free server wakes up)
+
 **Tech Stack:** Node.js • Express • PostgreSQL • React • Docker
 
 ---
